@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GymPro — Painel Operacional</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#050505;--white:#FAFAF8;--accent:#6366f1;--acc-dim:#4338ca;--acc-glow:#6366f135;--surf:#0a0a0a;--surf2:#0f0f0f;--surf3:#161616;--surf4:#202020;--g400:#a3a3a3;--g600:#525252;--danger:#ef4444;--danger-d:#ef444418;--danger-b:#ef444330;--warn:#f59e0b;--warn-d:#f59e0b18;--warn-b:#f59e0b30;--ok:#22c55e;--ok-d:#22c55e18;--ok-b:#22c55e30;--radius:12px;--radius-sm:8px;--pill:100px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:'Inter',sans-serif;background:var(--black);color:var(--white);height:100vh;overflow:hidden;display:flex;flex-direction:column;text-rendering:optimizeLegibility}
+
+/* TOPBAR */
+.topbar{height:56px;background:var(--surf);border-bottom:1px solid #ffffff08;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;z-index:10}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;letter-spacing:-0.03em;color:var(--white);white-space:nowrap}
+.logo span{color:var(--accent)}
+.logo-badge{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;color:var(--g600);margin-left:8px;padding:2px 8px;background:var(--surf3);border-radius:var(--pill);border:1px solid #ffffff08}
+.search-wrap{flex:1;max-width:340px;position:relative}
+.search-wrap input{width:100%;background:var(--surf2);border:1px solid #ffffff08;border-radius:var(--radius-sm);padding:8px 12px 8px 34px;font-size:13px;color:var(--white);font-family:'Inter',sans-serif;outline:none;transition:border-color .15s}
+.search-wrap input::placeholder{color:var(--g600)}
+.search-wrap input:focus{border-color:#6366f130}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--g600);pointer-events:none}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.alert-badge{display:flex;align-items:center;gap:6px;background:var(--danger-d);border:1px solid var(--danger-b);border-radius:var(--pill);padding:5px 12px;font-size:12px;color:var(--danger);font-weight:500;font-family:'Space Grotesk',sans-serif;animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.alert-dot{width:6px;height:6px;border-radius:50%;background:var(--danger);flex-shrink:0}
+.turno-chip{font-size:12px;color:var(--g400);padding:0 12px;border-left:1px solid #ffffff08}
+.op-avatar{width:32px;height:32px;border-radius:50%;background:var(--surf3);border:1px solid #ffffff12;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;color:var(--g400);cursor:pointer;transition:all .15s}
+.op-avatar:hover{border-color:#ffffff25;color:var(--white)}
+
+/* LAYOUT */
+.body-wrap{display:grid;grid-template-columns:280px 1fr 248px;flex:1;overflow:hidden}
+
+/* LEFT */
+.left-panel{border-right:1px solid #ffffff08;display:flex;flex-direction:column;overflow:hidden;background:var(--surf)}
+.panel-head{padding:14px 16px;border-bottom:1px solid #ffffff08;flex-shrink:0}
+.panel-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px}
+.panel-sub{font-size:11px;color:var(--g600)}
+.alerts-list{overflow-y:auto;flex:1;padding:10px;display:flex;flex-direction:column;gap:6px}
+
+.alert-card{border-radius:var(--radius-sm);padding:12px;cursor:pointer;transition:all .15s;border:1px solid #ffffff08;background:var(--surf2);position:relative;overflow:hidden}
+.alert-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.alert-card.critical::before{background:var(--danger)}
+.alert-card.warning::before{background:var(--warn)}
+.alert-card:hover{background:var(--surf3);border-color:#ffffff12}
+.alert-card.selected{background:var(--surf3);border-color:#6366f130}
+.ac-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;padding-left:8px}
+.ac-name{font-size:13px;font-weight:500;color:var(--white);font-family:'Space Grotesk',sans-serif}
+.ac-mat{font-size:10px;color:var(--g600);margin-top:1px}
+.ac-time{font-size:10px;color:var(--g600);white-space:nowrap;margin-left:8px;flex-shrink:0}
+.ac-reason{font-size:11px;line-height:1.45;padding-left:8px;margin-bottom:10px}
+.ac-reason.crit{color:#fca5a5}
+.ac-reason.warn{color:#fcd34d}
+.ac-actions{display:flex;gap:6px;padding-left:8px}
+
+.btn{font-family:'Inter',sans-serif;font-size:11px;padding:5px 11px;border-radius:var(--radius-sm);border:1px solid #ffffff12;background:transparent;color:var(--white);cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn:hover{background:var(--surf4)}
+.btn-primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:500}
+.btn-primary:hover{background:var(--acc-dim)}
+
+.entries-section{border-top:1px solid #ffffff08;padding:10px;flex-shrink:0;max-height:200px;overflow-y:auto}
+.section-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--g600);margin-bottom:8px;font-family:'Space Grotesk',sans-serif}
+.entry-row{display:flex;justify-content:space-between;align-items:center;padding:6px 2px;border-bottom:1px solid #ffffff06;font-size:12px}
+.entry-row:last-child{border:none}
+.entry-name{color:var(--white);font-weight:500}
+.entry-meta{display:flex;align-items:center;gap:8px}
+.entry-time-txt{color:var(--g600);font-size:11px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--pill);font-size:10px;font-weight:500}
+.badge-ok{background:var(--ok-d);color:var(--ok);border:1px solid var(--ok-b)}
+.badge-denied{background:var(--danger-d);color:var(--danger);border:1px solid var(--danger-b)}
+.badge-manual{background:var(--warn-d);color:var(--warn);border:1px solid var(--warn-b)}
+.badge-info{background:#6366f115;color:var(--accent);border:1px solid #6366f125}
+
+/* CENTER */
+.center-panel{overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+.profile-card{background:var(--surf2);border:1px solid #ffffff08;border-radius:var(--radius);padding:20px}
+.profile-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #ffffff08}
+.member-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent) 0%,var(--acc-dim) 100%);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 8px 20px var(--acc-glow)}
+.member-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--white);letter-spacing:-0.3px;margin-bottom:3px}
+.member-plan{font-size:12px;color:var(--g400);margin-bottom:8px}
+.profile-data-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pdl{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--g600);margin-bottom:3px;font-family:'Space Grotesk',sans-serif}
+.pdv{font-size:13px;font-weight:500;color:var(--white)}
+
+.actions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.action-btn{border-radius:var(--radius-sm);padding:14px 12px;cursor:pointer;transition:all .15s;border:1px solid #ffffff08;background:var(--surf3);text-align:left;font-family:'Inter',sans-serif}
+.action-btn:hover{background:var(--surf4);border-color:#ffffff15;transform:translateY(-1px)}
+.action-btn.primary{background:var(--accent);border-color:transparent;box-shadow:0 8px 20px var(--acc-glow)}
+.action-btn.primary:hover{background:var(--acc-dim)}
+.action-btn.danger-btn{background:var(--danger-d);border-color:var(--danger-b)}
+.action-btn.danger-btn:hover{background:#ef444425}
+.ab-icon{margin-bottom:8px}
+.ab-label{font-size:12px;font-weight:500;color:var(--white);display:block}
+.action-btn.primary .ab-label{color:#fff}
+.action-btn.danger-btn .ab-label{color:var(--danger)}
+.ab-sub{font-size:10px;color:var(--g600);margin-top:2px;display:block}
+.action-btn.primary .ab-sub{color:rgba(255,255,255,.5)}
+.action-btn.danger-btn .ab-sub{color:#fca5a5}
+
+.history-card{background:var(--surf2);border:1px solid #ffffff08;border-radius:var(--radius);overflow:hidden}
+.history-head{padding:14px 18px;border-bottom:1px solid #ffffff08;display:flex;justify-content:space-between;align-items:center}
+.history-title{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--white)}
+.hist-row{display:grid;grid-template-columns:1fr 110px 90px 80px;gap:12px;padding:10px 18px;border-bottom:1px solid #ffffff06;font-size:12px;align-items:center;transition:background .1s}
+.hist-row:hover{background:var(--surf3)}
+.hist-row:last-child{border:none}
+.hist-row.th-row{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--g600);background:var(--surf);font-family:'Space Grotesk',sans-serif;font-weight:600}
+.hist-date{color:var(--white);font-weight:500}
+.hist-unit,.hist-type{color:var(--g400)}
+
+/* RIGHT */
+.right-panel{border-left:1px solid #ffffff08;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;background:var(--surf)}
+.rp-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--g600);margin-bottom:10px;font-family:'Space Grotesk',sans-serif}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-box{background:var(--surf2);border:1px solid #ffffff08;border-radius:var(--radius-sm);padding:12px;transition:border-color .15s}
+.stat-box:hover{border-color:#ffffff12}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:var(--white);line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:10px;color:var(--g600);line-height:1.3}
+.info-list{background:var(--surf2);border:1px solid #ffffff08;border-radius:var(--radius-sm);overflow:hidden}
+.info-item{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid #ffffff06;font-size:12px;transition:background .1s}
+.info-item:hover{background:var(--surf3)}
+.info-item:last-child{border:none}
+.info-name{color:var(--white);font-weight:500}
+.sys-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surf2);border-radius:var(--radius-sm);border:1px solid #ffffff08;margin-bottom:6px;font-size:12px}
+.sys-row:last-child{margin:0}
+.sys-name{color:var(--g400)}
+.sys-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px}
+.sys-ok{color:var(--ok)}.sys-dot-ok{background:var(--ok)}
+.action-full{width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid #ffffff08;background:var(--surf2);color:var(--g400);font-size:12px;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;text-align:left;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.action-full:hover{background:var(--surf3);color:var(--white);border-color:#ffffff15}
+.action-full:last-child{margin:0}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ffffff10;border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:#ffffff20}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.alert-card{animation:fadeUp .3s ease both}
+.alert-card:nth-child(1){animation-delay:.05s}
+.alert-card:nth-child(2){animation-delay:.1s}
+.profile-card,.actions-grid,.history-card{animation:fadeUp .35s ease both}
+.actions-grid{animation-delay:.05s}
+.history-card{animation-delay:.1s}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Gym<span>Pro</span><span class="logo-badge">Painel operacional</span></div>
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input placeholder="Buscar por nome, matrícula ou CPF…" id="searchInput" oninput="filterSearch(this.value)"/>
+  </div>
+  <div class="topbar-right">
+    <div class="alert-badge"><div class="alert-dot"></div>2 alertas ativos</div>
+    <div class="turno-chip">Turno 05:00–13:00 · Carlos M.</div>
+    <div class="op-avatar" title="Carlos Menezes">CM</div>
+  </div>
+</div>
+
+<div class="body-wrap">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="panel-head">
+      <div class="panel-title">Alertas do turno</div>
+      <div class="panel-sub" id="lastUpdate">Atualizado agora</div>
+    </div>
+    <div class="alerts-list">
+      <div class="alert-card critical selected" onclick="selectMember(this,'RS','Rafaela Souza','Plano Premium · Mat. 4821 · Moema')">
+        <div class="ac-top">
+          <div><div class="ac-name">Rafaela Souza</div><div class="ac-mat">Mat. 4821 · Premium</div></div>
+          <div class="ac-time">06:45</div>
+        </div>
+        <div class="ac-reason crit">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Acesso negado — mensalidade vence em 5 dias
+        </div>
+        <div class="ac-actions">
+          <button class="btn">Ver perfil</button>
+          <button class="btn btn-primary" onclick="liberarAcesso(event)">Liberar + registrar →</button>
+        </div>
+      </div>
+      <div class="alert-card warning" onclick="selectMember(this,'ML','Marcos Lima','Plano Essencial · Mat. 3307 · Moema')">
+        <div class="ac-top">
+          <div><div class="ac-name">Marcos Lima</div><div class="ac-mat">Mat. 3307 · Essencial</div></div>
+          <div class="ac-time">06:31</div>
+        </div>
+        <div class="ac-reason warn">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Dados incompletos — CPF não verificado
+        </div>
+        <div class="ac-actions">
+          <button class="btn">Ver perfil</button>
+          <button class="btn">Completar dados</button>
+        </div>
+      </div>
+    </div>
+    <div class="entries-section">
+      <div class="section-lbl">Entradas recentes</div>
+      <div id="entriesList">
+        <div class="entry-row"><span class="entry-name">Rafaela Souza</span><div class="entry-meta"><span class="entry-time-txt">06:12</span><span class="badge badge-ok">OK</span></div></div>
+        <div class="entry-row"><span class="entry-name">Bruno Alves</span><div class="entry-meta"><span class="entry-time-txt">06:18</span><span class="badge badge-ok">OK</span></div></div>
+        <div class="entry-row"><span class="entry-name">Camila Torres</span><div class="entry-meta"><span class="entry-time-txt">06:25</span><span class="badge badge-ok">OK</span></div></div>
+        <div class="entry-row"><span class="entry-name">Marcos Lima</span><div class="entry-meta"><span class="entry-time-txt">06:31</span><span class="badge badge-denied">Negado</span></div></div>
+        <div class="entry-row"><span class="entry-name">Paula Mendes</span><div class="entry-meta"><span class="entry-time-txt">06:44</span><span class="badge badge-ok">OK</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-panel">
+    <div class="profile-card">
+      <div class="profile-top">
+        <div class="member-avatar" id="memberAvatar">RS</div>
+        <div style="flex:1">
+          <div class="member-name" id="memberName">Rafaela Souza</div>
+          <div class="member-plan" id="memberPlan">Plano Premium · Matrícula 4821 · Unidade Moema</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge badge-ok">Cadastro completo</span>
+            <span class="badge badge-manual">Pagamento pendente</span>
+            <span class="badge badge-info">18 entradas/mês</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:10px;color:var(--g600);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em">Última entrada</div>
+          <div style="font-size:13px;font-weight:600;color:var(--white);font-family:'Space Grotesk',sans-serif">Hoje 06:12</div>
+        </div>
+      </div>
+      <div class="profile-data-grid">
+        <div><div class="pdl">Status cadastro</div><span class="badge badge-ok" style="font-size:10px">Completo</span></div>
+        <div><div class="pdl">Vencimento</div><div class="pdv" style="color:var(--warn)">03/mai/2026</div></div>
+        <div><div class="pdl">Valor mensal</div><div class="pdv">R$ 380,00</div></div>
+        <div><div class="pdl">CPF</div><span class="badge badge-ok" style="font-size:10px">Verificado</span></div>
+      </div>
+    </div>
+
+    <div class="actions-grid">
+      <div class="action-btn primary" onclick="liberarAcesso(event)">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <span class="ab-label">Liberar + registrar</span>
+        <span class="ab-sub">Log automático gerado</span>
+      </div>
+      <div class="action-btn">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="1.8" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9a2 2 0 012-2.18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 14a16 16 0 006.91 6.91l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+        <span class="ab-label">Notificar membro</span>
+        <span class="ab-sub">Push + email</span>
+      </div>
+      <div class="action-btn">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g400)" stroke-width="1.8" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+        <span class="ab-label">Editar cadastro</span>
+        <span class="ab-sub">Dados pessoais</span>
+      </div>
+      <div class="action-btn danger-btn">
+        <div class="ab-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 019.9-1M12 15v2"/></svg></div>
+        <span class="ab-label">Bloquear acesso</span>
+        <span class="ab-sub">Requer confirmação</span>
+      </div>
+    </div>
+
+    <div class="history-card">
+      <div class="history-head">
+        <div class="history-title">Histórico de entradas — <span id="histName">Rafaela Souza</span></div>
+        <span class="badge badge-info">Abril 2026</span>
+      </div>
+      <div class="hist-row th-row"><div>Data e hora</div><div>Unidade</div><div>Tipo</div><div>Status</div></div>
+      <div class="hist-row"><div class="hist-date">28/abr · 06:12</div><div class="hist-unit">Moema</div><div class="hist-type">Biometria</div><div><span class="badge badge-ok">OK</span></div></div>
+      <div class="hist-row"><div class="hist-date">27/abr · 07:04</div><div class="hist-unit">Moema</div><div class="hist-type">Biometria</div><div><span class="badge badge-ok">OK</span></div></div>
+      <div class="hist-row"><div class="hist-date">25/abr · 06:50</div><div class="hist-unit">Moema</div><div class="hist-type">Biometria</div><div><span class="badge badge-ok">OK</span></div></div>
+      <div class="hist-row"><div class="hist-date">23/abr · 06:15</div><div class="hist-unit">Moema</div><div class="hist-type">Biometria</div><div><span class="badge badge-ok">OK</span></div></div>
+      <div class="hist-row"><div class="hist-date">22/abr · 07:33</div><div class="hist-unit">Jardins</div><div class="hist-type">QR Code</div><div><span class="badge badge-ok">OK</span></div></div>
+      <div class="hist-row"><div class="hist-date">21/abr · 06:08</div><div class="hist-unit">Moema</div><div class="hist-type">Biometria</div><div><span class="badge badge-ok">OK</span></div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div>
+      <div class="rp-lbl">Turno atual</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="statEntradas">47</div><div class="stat-lbl">Entradas hoje</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--danger)">2</div><div class="stat-lbl">Acessos negados</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--warn)" id="statManuais">1</div><div class="stat-lbl">Liberações manuais</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--ok)">44</div><div class="stat-lbl">Entradas normais</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="rp-lbl">Vencimentos próximos</div>
+      <div class="info-list">
+        <div class="info-item"><span class="info-name">Rafaela Souza</span><span class="badge badge-manual">5 dias</span></div>
+        <div class="info-item"><span class="info-name">Jorge Pinto</span><span class="badge badge-manual">7 dias</span></div>
+        <div class="info-item"><span class="info-name">Ana Beatriz</span><span class="badge badge-denied">Vencido</span></div>
+        <div class="info-item"><span class="info-name">Lucas Ferreira</span><span class="badge badge-manual">10 dias</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="rp-lbl">Ações do turno</div>
+      <button class="action-full"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Gerar relatório do turno →</button>
+      <button class="action-full"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>Passagem de turno →</button>
+      <button class="action-full"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar entradas CSV →</button>
+    </div>
+    <div>
+      <div class="rp-lbl">Status do sistema</div>
+      <div class="sys-row"><span class="sys-name">Catraca principal</span><span class="sys-ok"><span class="sys-dot sys-dot-ok"></span>Online</span></div>
+      <div class="sys-row"><span class="sys-name">Catraca secundária</span><span class="sys-ok"><span class="sys-dot sys-dot-ok"></span>Online</span></div>
+      <div class="sys-row"><span class="sys-name">Servidor pagamento</span><span class="sys-ok"><span class="sys-dot sys-dot-ok"></span>Online</span></div>
+      <div class="sys-row"><span class="sys-name">Notificações</span><span class="sys-ok"><span class="sys-dot sys-dot-ok"></span>Ativas</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let manuais = 1, entradas = 47;
+
+function selectMember(card, initials, name, plan) {
+  document.querySelectorAll('.alert-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('memberAvatar').textContent = initials;
+  document.getElementById('memberName').textContent = name;
+  document.getElementById('memberPlan').textContent = plan;
+  document.getElementById('histName').textContent = name;
+}
+
+function liberarAcesso(e) {
+  e.stopPropagation();
+  const btn = e.currentTarget;
+  if (btn.disabled) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg><span class="ab-label" style="color:#fff;display:inline">Acesso liberado!</span>';
+  btn.style.background = 'var(--ok)';
+  btn.style.boxShadow = '0 8px 20px rgba(34,197,94,.3)';
+  btn.disabled = true;
+
+  // Update counters
+  manuais++; entradas++;
+  document.getElementById('statManuais').textContent = manuais;
+  document.getElementById('statEntradas').textContent = entradas;
+
+  // Add to entries
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const firstName = document.getElementById('memberName').textContent.split(' ').slice(0,2).join(' ');
+  const row = document.createElement('div');
+  row.className = 'entry-row';
+  row.style.cssText = 'animation:fadeUp .3s ease;background:rgba(34,197,94,.05)';
+  row.innerHTML = `<span class="entry-name">${firstName}</span><div class="entry-meta"><span class="entry-time-txt">${t}</span><span class="badge badge-manual">Manual</span></div>`;
+  document.getElementById('entriesList').prepend(row);
+
+  setTimeout(() => { btn.innerHTML = orig; btn.style.background = ''; btn.style.boxShadow = ''; btn.disabled = false; }, 2500);
+}
+
+function filterSearch(val) {
+  document.querySelectorAll('.entry-row').forEach(row => {
+    row.style.opacity = !val.trim() || row.querySelector('.entry-name').textContent.toLowerCase().includes(val.toLowerCase()) ? '1' : '0.3';
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('lastUpdate').textContent = `Atualizado agora · ${h}:${m}`;
+}
+setInterval(updateClock, 60000);
+updateClock();
+</script>
+</body>
+</html>
